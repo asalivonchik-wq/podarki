@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Конструктор сладких подарков</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1c1e21;
+    --muted: #65676b;
+    --accent: #d9383a;
+    --accent-dark: #b5282a;
+    --green: #2e8b57;
+    --border: #e4e6eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 110px; }
+  header { background: linear-gradient(135deg, #d9383a, #9e1c1e); color: #fff; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12px; opacity: 0.9; margin-top: 3px; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 62px; z-index: 19; }
+  .tab { flex: 1; padding: 12px 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .progress-wrap { background: #fff; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .progress-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600; }
+  .bar-bg { background: #e9ecef; height: 8px; border-radius: 6px; overflow: hidden; }
+  .bar-fill { background: var(--green); height: 100%; width: 0%; transition: width 0.25s, background 0.25s; }
+  .bar-fill.over { background: var(--accent); }
+  .container { padding: 12px; max-width: 640px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card.selected { border: 2px solid var(--accent); }
+  .thumb { width: 100%; height: 115px; object-fit: cover; background: #f0f2f5; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #bbb; }
+  .card-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .title { font-size: 13px; font-weight: 600; line-height: 1.25; margin-bottom: 4px; }
+  .meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .price { font-size: 14px; font-weight: 700; color: var(--text); }
+  .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+  .btn-qty { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: #f8f9fa; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .btn-qty.plus { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .qty-val { font-size: 13px; font-weight: 700; min-width: 18px; text-align: center; }
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); }
+  .totals { font-size: 13px; }
+  .totals strong { font-size: 16px; color: var(--accent); display: block; }
+  .btn-order { background: var(--accent); color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-order:disabled { background: #ccc; cursor: not-allowed; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: flex-end; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 640px; border-radius: 16px 16px 0 0; padding: 18px; max-height: 88vh; overflow-y: auto; }
+  .modal-box h2 { font-size: 17px; margin-bottom: 10px; }
+  .order-list { background: #f8f9fa; border-radius: 8px; padding: 10px; font-size: 12px; margin-bottom: 12px; max-height: 180px; overflow-y: auto; line-height: 1.45; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 600; }
+  .btn-submit { flex: 2; padding: 12px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-weight: 700; font-size: 14px; }
+  .status-msg { text-align: center; padding: 20px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎁 Конструктор сладких подарков</h1>
+  <p>Соберите свой набор поштучно или выберите готовый</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-cat="Упаковка" onclick="switchTab('Упаковка')">1. Упаковка</div>
+  <div class="tab" data-cat="Конфеты" onclick="switchTab('Конфеты')">2. Конфеты</div>
+  <div class="tab" data-cat="Готовые наборы" onclick="switchTab('Готовые наборы')">Готовые</div>
+</div>
+
+<div class="progress-wrap" id="progressWrap" style="display:none;">
+  <div class="progress-top">
+    <span id="pkgName">Упаковка не выбрана</span>
+    <span id="weightRatio">0 / 0 г</span>
+  </div>
+  <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+</div>
+
+<div class="container">
+  <div id="status" class="status-msg">Загрузка витрины...</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="bottom-bar">
+  <div class="totals">
+    <span>Вес: <b id="totalWeight">0</b> г · Позиций: <b id="totalCount">0</b></span>
+    <strong><span id="totalPrice">0.00</span> BYN</strong>
+  </div>
+  <button class="btn-order" id="openOrderBtn" disabled onclick="openModal()">Оформить заказ</button>
+</div>
+
+<div class="modal" id="orderModal">
+  <div class="modal-box">
+    <h2>Ваш заказ</h2>
+    <div class="order-list" id="orderSummary"></div>
+    <div class="field">
+      <label>Ваше имя / организация *</label>
+      <input type="text" id="custName" placeholder="Например: Наталья, Гимназия 1А">
+    </div>
+    <div class="field">
+      <label>Телефон для связи *</label>
+      <input type="tel" id="custPhone" placeholder="+375 (29) 000-00-00">
+    </div>
+    <div class="field">
+      <label>Комментарий (дата, количество наборов, адрес)</label>
+      <textarea id="custNote" rows="2" placeholder="Например: нужно 25 одинаковых наборов к 24 декабря"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Назад</button>
+      <button class="btn-submit" id="sendOrderBtn" onclick="submitOrder()">Отправить заказ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= НАСТРОЙКИ (ЗАПОЛНИТЕ СВОИ ДАННЫЕ) =================
+const CONFIG = {
+  // 1. Вставьте сюда ссылку из Google Таблицы (Файл -> Поделиться -> Опубликовать в интернете -> CSV)
+  GOOGLE_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4m2Zn17k_g3Kq-K5f6EtgrhXc-geEBE4TnEAJGkiq5Q2MZGRdumZNYZTfe8f4jqd8ZLFCK6Wg22Vt/pub?gid=660738302&single=true&output=csv",
+  // 2. Вставьте токен вашего бота от @BotFather
+  TELEGRAM_BOT_TOKEN: "ВСТАВЬТЕ_ТОКЕН_БОТА",
+  // 3. Вставьте ID вашей рабочей группы Telegram (обычно начинается с -100...)
+  TELEGRAM_CHAT_ID: "ВСТАВЬТЕ_ID_ГРУППЫ"
+};
+// =====================================================================
+
+// Демо-база на случай, пока не вставлена ссылка на Google Таблицу
+const FALLBACK_ITEMS = [
+  { id: "PKG-01", cat: "Упаковка", name: "Пакет подарочный «Мешок чудес» 20×35 см", weight: 15, price: 0.25, cap: 1000, img: "" },
+  { id: "PKG-02", cat: "Упаковка", name: "Баул «Новогодний карнавал» 1,0 кг", weight: 50, price: 1.80, cap: 1000, img: "" },
+  { id: "PKG-03", cat: "Упаковка", name: "Баул «Новогодний хоровод» 1,4 кг", weight: 65, price: 2.50, cap: 1400, img: "" },
+  { id: "SET-02", cat: "Готовые наборы", name: "Подарок «Эталон» (63 конфеты + пакет)", weight: 785, price: 17.00, cap: 0, img: "" },
+  { id: "CND-02", cat: "Конфеты", name: "Конфеты «КОКОСИК» глазированные", weight: 22.6, price: 0.49, cap: 0, img: "" },
+  { id: "CND-20", cat: "Конфеты", name: "Конфеты «Любимая Аленка»", weight: 15.0, price: 0.64, cap: 0, img: "" },
+  { id: "CND-25", cat: "Конфеты", name: "Конфеты «Ярче!» с арахисом", weight: 21.0, price: 0.34, cap: 0, img: "" },
+  { id: "CND-31", cat: "Конфеты", name: "Шоколадные конфеты «Лёвушка» (звери)", weight: 14.0, price: 0.64, cap: 0, img: "" },
+  { id: "CND-34", cat: "Конфеты", name: "Конфеты вафельные «Ночное небо»", weight: 32.0, price: 0.72, cap: 0, img: "" },
+  { id: "CND-35", cat: "Конфеты", name: "Конфеты «Жаклин» клубника в шоколаде", weight: 34.0, price: 0.68, cap: 0, img: "" }
+];
+
+let items = [];
+let cart = {}; // id -> qty
+let currentCat = "Упаковка";
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], val = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
+    else if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { row.push(val.trim()); val = ""; }
+    else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (val !== "" || row.length > 0) { row.push(val.trim()); rows.push(row); row = []; val = ""; }
+    } else { val += ch; }
+  }
+  if (val !== "" || row.length > 0) { row.push(val.trim()); rows.push(row); }
+  return rows;
+}
+
+async function loadItems() {
+  const statusEl = document.getElementById("status");
+  if (!CONFIG.GOOGLE_SHEET_CSV_URL.startsWith("http")) {
+    items = FALLBACK_ITEMS;
+    statusEl.style.display = "none";
+    render();
+    return;
+  }
+  try {
+    const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL + "&t=" + Date.now());
+    const csv = await res.text();
+    const rows = parseCSV(csv);
+    const parsed = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r[2] || (r[7] && r[7].toLowerCase() !== "да")) continue;
+      parsed.push({
+        id: r[0] || "ITEM-" + i,
+        cat: r[1] || "Конфеты",
+        name: r[2],
+        weight: parseFloat((r[3] || "0").replace(",", ".")) || 0,
+        price: parseFloat((r[4] || "0").replace(",", ".")) || 0,
+        cap: parseFloat((r[5] || "0").replace(",", ".")) || 0,
+        img: r[6] || ""
+      });
+    }
+    items = parsed.length ? parsed : FALLBACK_ITEMS;
+    statusEl.style.display = "none";
+  } catch (e) {
+    items = FALLBACK_ITEMS;
+    statusEl.textContent = "Загружена резервная витрина";
+  }
+  render();
+}
+
+function switchTab(cat) {
+  currentCat = cat;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cat === cat));
+  render();
+}
+
+function changeQty(id, delta) {
+  const item = items.find(x => x.id === id);
+  if (!item) return;
+  if (item.cat === "Упаковка" && delta > 0) {
+    items.filter(x => x.cat === "Упаковка").forEach(p => { delete cart[p.id]; });
+  }
+  const next = (cart[id] || 0) + delta;
+  if (next <= 0) delete cart[id];
+  else cart[id] = next;
+  render();
+}
+
+function render() {
+  const grid = document.getElementById("grid");
+  const filtered = items.filter(x => x.cat === currentCat);
+  grid.innerHTML = filtered.map(item => {
+    const qty = cart[item.id] || 0;
+    const icon = item.cat === "Упаковка" ? "🛍️" : (item.cat === "Готовые наборы" ? "🎁" : "🍬");
+    const imgHtml = item.img
+      ? `<img class="thumb" src="${item.img}" alt="" onerror="this.outerHTML='<div class=thumb>${icon}</div>'">`
+      : `<div class="thumb">${icon}</div>`;
+    const metaText = item.cat === "Упаковка" && item.cap > 0
+      ? `Вместимость до ${item.cap} г`
+      : `Вес: ${item.weight} г`;
+    return `
+      <div class="card ${qty > 0 ? 'selected' : ''}">
+        ${imgHtml}
+        <div class="card-body">
+          <div>
+            <div class="title">${item.name}</div>
+            <div class="meta">${metaText}</div>
+          </div>
+          <div class="price-row">
+            <div class="price">${item.price.toFixed(2)} BYN</div>
+            <div class="qty-ctrl">
+              ${qty > 0 ? `<button class="btn-qty" onclick="changeQty('${item.id}', -1)">−</button><span class="qty-val">${qty}</span>` : ''}
+              <button class="btn-qty plus" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  updateTotals();
+}
+
+function updateTotals() {
+  let w = 0, p = 0, cnt = 0;
+  let selectedPkg = null;
+  let candiesWeight = 0;
+
+  for (const [id, qty] of Object.entries(cart)) {
+    const item = items.find(x => x.id === id);
+    if (!item) continue;
+    w += item.weight * qty;
+    p += item.price * qty;
+    cnt += qty;
+    if (item.cat === "Упаковка") selectedPkg = item;
+    if (item.cat === "Конфеты") candiesWeight += item.weight * qty;
+  }
+
+  document.getElementById("totalWeight").textContent = Math.round(w);
+  document.getElementById("totalCount").textContent = cnt;
+  document.getElementById("totalPrice").textContent = p.toFixed(2);
+  document.getElementById("openOrderBtn").disabled = cnt === 0;
+
+  const progWrap = document.getElementById("progressWrap");
+  if (selectedPkg && selectedPkg.cap > 0) {
+    progWrap.style.display = "block";
+    document.getElementById("pkgName").textContent = selectedPkg.name;
+    document.getElementById("weightRatio").textContent = `${Math.round(candiesWeight)} / ${selectedPkg.cap} г`;
+    const pct = Math.min(100, Math.round((candiesWeight / selectedPkg.cap) * 100));
+    const fill = document.getElementById("barFill");
+    fill.style.width = pct + "%";
+    fill.classList.toggle("over", candiesWeight > selectedPkg.cap);
+  } else {
+    progWrap.style.display = "none";
+  }
+}
+
+function openModal() {
+  const lines = [];
+  let w = 0, p = 0;
+  for (const [id, qty] of Object.entries(cart)) {
+    const item = items.find(x => x.id === id);
+    if (!item) continue;
+    const sum = item.price * qty;
+    w += item.weight * qty;
+    p += sum;
+    lines.push(`• ${item.name} × ${qty} шт. = ${sum.toFixed(2)} BYN`);
+  }
+  lines.push(`<br><b>Итого вес:</b> ${Math.round(w)} г`);
+  lines.push(`<b>Итого к оплате:</b> ${p.toFixed(2)} BYN`);
+  document.getElementById("orderSummary").innerHTML = lines.join("<br>");
+  document.getElementById("orderModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("orderModal").classList.remove("open");
+}
+
+async function submitOrder() {
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const note = document.getElementById("custNote").value.trim();
+  if (!name || !phone) { alert("Пожалуйста, укажите имя и телефон."); return; }
+
+  const btn = document.getElementById("sendOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Отправка...";
+
+  let text = `🎁 <b>НОВЫЙ ЗАКАЗ ИЗ КОНСТРУКТОРА</b>\n\n`;
+  text += `👤 <b>Заказчик:</b> ${name}\n📞 <b>Телефон:</b> ${phone}\n`;
+  if (note) text += `📝 <b>Комментарий:</b> ${note}\n`;
+  text += `\n<b>Состав заказа:</b>\n`;
+
+  let w = 0, p = 0;
+  for (const [id, qty] of Object.entries(cart)) {
+    const item = items.find(x => x.id === id);
+    if (!item) continue;
+    const sum = item.price * qty;
+    w += item.weight * qty;
+    p += sum;
+    text += `— ${item.name} × ${qty} шт. (${sum.toFixed(2)} BYN)\n`;
+  }
+  text += `\n⚖️ <b>Общий вес:</b> ${Math.round(w)} г\n💰 <b>Итого:</b> ${p.toFixed(2)} BYN`;
+
+  if (!CONFIG.TELEGRAM_BOT_TOKEN.includes(":")) {
+    alert("Заказ сформирован! Чтобы он улетал в группу Telegram, впишите токен бота и ID группы в файл index.html.\n\n" + text.replace(/<[^>]+>/g, ""));
+    btn.disabled = false;
+    btn.textContent = "Отправить заказ";
+    return;
+  }
+
+  try {
+    const url = `https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: CONFIG.TELEGRAM_CHAT_ID, text: text, parse_mode: "HTML" })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      alert("✅ Заказ успешно отправлен! Мы скоро свяжемся с вами.");
+      cart = {};
+      closeModal();
+      render();
+    } else {
+      alert("Ошибка отправки: " + (data.description || "проверьте ID группы и права бота"));
+    }
+  } catch (e) {
+    alert("Ошибка сети при отправке заказа.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Отправить заказ";
+  }
+}
+
+loadItems();
+</script>
+</body>
+</html>
